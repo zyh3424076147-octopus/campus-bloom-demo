@@ -1,0 +1,16 @@
+{% extends "forum/base.html" %}
+{% block title %}注册 · 校园论坛{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <h1>注册新账号</h1>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn block">注册并登录</button>
+    </form>
+  </div>
+  <p class="footlink">已经有账号？<a href="{% url 'login' %}">直接登录</a></p>
+</div>
+{% endblock %}

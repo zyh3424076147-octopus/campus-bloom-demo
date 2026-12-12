@@ -1,0 +1,47 @@
+{% extends "forum/base.html" %}
+{% block title %}{{ post.title }} · 校园论坛{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1 class="detail-title">{{ post.title }}</h1>
+  <div class="meta">
+    <span>{{ post.author.username }}</span>
+    <span>{{ post.created_at|date:"Y-m-d H:i" }}</span>
+  </div>
+  <hr style="border:0;border-top:1px solid #e5e7eb;margin:12px 0">
+  <p class="post-content">{{ post.content }}</p>
+</div>
+
+<div class="card">
+  <h2 style="font-size:16px;margin:0 0 8px">回复（{{ replies|length }}）</h2>
+  {% for reply in replies %}
+    <div class="reply">
+      <div class="reply-head">
+        <strong>{{ reply.author.username }}</strong>
+        <span class="floor">{{ forloop.counter }} 楼</span>
+        <span class="floor">{{ reply.created_at|date:"m-d H:i" }}</span>
+      </div>
+      <p class="reply-body">{{ reply.content }}</p>
+    </div>
+  {% empty %}
+    <p style="color:#6b7280;margin:8px 0 0">还没有人回复。{% if not user.is_authenticated %}登录后可以抢沙发。{% endif %}</p>
+  {% endfor %}
+</div>
+
+{% if user.is_authenticated %}
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 12px">写回复</h2>
+    <form method="post" action="{% url 'forum:reply_create' post.pk %}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn block">发表回复</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center">
+    <a class="btn" href="{% url 'login' %}?next={% url 'forum:post_detail' post.pk %}">登录后回复</a>
+  </div>
+{% endif %}
+
+<p class="footlink"><a href="{% url 'forum:post_list' %}">← 返回帖子列表</a></p>
+{% endblock %}

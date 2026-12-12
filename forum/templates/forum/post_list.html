@@ -1,0 +1,31 @@
+{% extends "forum/base.html" %}
+{% block title %}帖子列表 · 校园论坛{% endblock %}
+
+{% block content %}
+<div class="list-head">
+  <h1>全部帖子</h1>
+  {% if user.is_authenticated %}
+    <a class="btn" href="{% url 'forum:post_create' %}">发新帖</a>
+  {% else %}
+    <a class="btn" href="{% url 'login' %}?next={% url 'forum:post_create' %}">登录后发帖</a>
+  {% endif %}
+</div>
+
+{% for post in posts %}
+  <a class="post-row" href="{% url 'forum:post_detail' post.pk %}">
+    <div class="card">
+      <h2 class="post-title">{{ post.title }}</h2>
+      <p class="snippet">{{ post.content|truncatechars:80 }}</p>
+      <div class="meta">
+        <span>{{ post.author.username }}</span>
+        <span>{{ post.created_at|date:"m-d H:i" }}</span>
+        <span class="tag">{{ post.reply_count }} 回复</span>
+      </div>
+    </div>
+  </a>
+{% empty %}
+  <div class="card empty">
+    还没有帖子。{% if user.is_authenticated %}点右上角「发帖」发第一条吧。{% else %}登录后就能发帖。{% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

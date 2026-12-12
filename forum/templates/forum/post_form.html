@@ -1,0 +1,16 @@
+{% extends "forum/base.html" %}
+{% block title %}发帖 · 校园论坛{% endblock %}
+
+{% block content %}
+<div class="auth-wrap" style="max-width:720px">
+  <h1>发新帖</h1>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn block">发布</button>
+    </form>
+  </div>
+  <p class="footlink"><a href="{% url 'forum:post_list' %}">← 取消，返回列表</a></p>
+</div>
+{% endblock %}
