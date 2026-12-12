@@ -14,8 +14,19 @@ from pathlib import Path
 import os
 import secrets
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# A hosted instance stores posts, sessions and its local key on the same persistent volume.
+PUBLIC_HOST = os.environ.get("FORUM_HOST", "").strip()
+configured_dir = os.environ.get("FORUM_DATA_DIR")
+if PUBLIC_HOST and (not configured_dir or not Path(configured_dir).is_absolute()):
+    raise ImproperlyConfigured("Set FORUM_DATA_DIR to an absolute, persistent directory.")
+DATA_DIR = Path(configured_dir) if configured_dir else BASE_DIR
+DATA_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+
 
 
 # Quick-start development settings - unsuitable for production
@@ -24,7 +35,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
-    key_path = BASE_DIR / ".django-secret"
+    key_path = DATA_DIR / ".django-secret"
     try:
         with key_path.open("x", encoding="ascii") as key_file:
             key_file.write(secrets.token_urlsafe(64))
@@ -33,9 +44,11 @@ if not SECRET_KEY:
     SECRET_KEY = key_path.read_text(encoding="ascii").strip()
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = not bool(PUBLIC_HOST)
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+ALLOWED_HOSTS = [PUBLIC_HOST] if PUBLIC_HOST else ["localhost", "127.0.0.1", "[::1]"]
+SESSION_COOKIE_SECURE = bool(PUBLIC_HOST)
+CSRF_COOKIE_SECURE = bool(PUBLIC_HOST)
 
 # 登录后跳转
 LOGIN_URL = '/accounts/login/'
@@ -91,7 +104,7 @@ WSGI_APPLICATION = 'campus_forum.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -130,7 +143,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
